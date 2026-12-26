@@ -1,0 +1,217 @@
+#پروژه مدیریت حساب های بانکی
+class BankAccount:
+# 1. متد سازنده کلاس
+# دریافت نام صاحب حساب و موجودی اولیه
+    def init(self, owner, balance, is_active=True):
+
+        self.owner = owner
+        self.is_active = is_active
+        self._history = []
+        self.balance = balance
+# 2. دریافت موجودی حساب
+    @property
+    def balance(self):
+       return self._balance
+# 3. تغییر موجودی حساب
+# جلوگیری از موجودی منفی و تغییر حساب غیرفعال
+    @balance.setter
+    def balance(self, value):
+
+       if not self.is_active:
+           raise ValueError("Hesab gheyr faal ast")
+
+       if value < 0:
+            raise ValueError("Mojoodi nemitavanad manfi bashad")
+
+       self._balance = value
+
+# 4. متد واریز وجه
+    def deposit(self, amount):
+
+      if not self.is_active:
+          raise ValueError("Hesab gheyr faal ast")
+
+      if amount <= 0:
+         raise ValueError("Mablagh variz bayad mosbat bashad")
+
+      self.balance = self.balance + amount
+
+    # ثبت واریز در تاریخچه
+      self._history.append(f"Deposit: {amount}")
+
+# 5. متد برداشت وجه
+    def withdraw(self, amount):
+
+      if not self.is_active:
+         raise ValueError("Hesab gheyr faal ast")
+
+      if amount <= 0:
+         raise ValueError("Mablagh bardasht bayad mosbat bashad")
+
+      if amount > self.balance:
+          raise ValueError("Mojoodi kafi nist")
+
+      self.balance = self.balance - amount
+
+# ثبت برداشت در تاریخچه
+      self._history.append(f"Withdraw: {amount}")
+
+# 6. نمایش تاریخچه تراکنش ها
+# برگرداندن یک کپی از لیست برای جلوگیری از تغییر مستقیم
+    @property
+    def history(self):
+        return self._history.copy()
+
+# 7. شمارش تعداد تراکنش ها
+    def len(self):
+       return len(self._history)
+
+# 8. دسترسی به تراکنش ها با استفاده از شماره ایندکس
+    def getitem(self, index):
+       return self._history[index]
+
+# 9. نمایش اطلاعات حساب
+    def str(self):
+       return f"Hesab {self.owner} | Mojoodi: {self.balance} Toman"
+
+# 10. نمایش شکل ساخت شیء
+    def repr(self):
+       return f"BankAccount('{self.owner}', {self.balance})"
+
+# 11. مقایسه برابری موجودی دو حساب
+    def eq(self, other):
+
+        if not isinstance(other, BankAccount):
+            return NotImplemented
+
+        return self.balance == other.balance
+
+# 12. مقایسه کمتر بودن موجودی دو حساب
+    def lt(self, other):
+
+       if not isinstance(other, BankAccount):
+          return NotImplemented
+
+       return self.balance < other.balance
+
+# 13. جمع موجودی دو حساب و ساخت حساب جدید
+    def add(self, other):
+
+        if not isinstance(other, BankAccount):
+           return NotImplemented
+
+        new_owner = self.owner + " & " + other.owner
+
+        new_balance = self.balance + other.balance
+
+        return BankAccount(new_owner, new_balance)
+
+# 14. افزایش موجودی با استفاده از عملگر +=
+    def iadd(self, amount):
+
+       self.deposit(amount)
+
+       return self
+
+# 15. غیرفعال کردن حساب بانکی
+    def close_account(self):
+
+       self.is_active = False
+
+# 16. تبدیل موجودی به عدد اعشاری
+    def float(self):
+
+       return float(self.balance)
+
+# 17. بررسی وضعیت منطقی حساب
+    def bool(self):
+
+       return self.is_active and self.balance > 0
+#==========================================
+#تابع اصلی برنامه و آزمایش امکانات پروژه
+#==========================================
+def main():
+# ساخت حساب بانکی اول
+    account = BankAccount("Ali", 5000)
+
+    print(account)
+
+# واریز وجه به حساب
+    account.deposit(2000)
+
+# برداشت وجه از حساب
+    account.withdraw(1000)
+
+# نمایش تاریخچه تراکنش ها
+    print("Tarikhche:")
+    print(account.history)
+
+# نمایش تعداد تراکنش ها
+    print("Tedad tarakonesh ha:", len(account))
+# نمایش اولین تراکنش
+    print("Avalin tarakonesh:", account[0])
+
+# آزمایش وارد کردن موجودی منفی
+    try:
+
+        account.balance = -500
+
+    except ValueError as error:
+
+        print("eror:", error)
+
+# ساخت حساب بانکی دوم
+    acc2 = BankAccount("Reza", 3000)
+
+# مقایسه موجودی دو حساب
+    
+    print("  barabari hesab ha:", account == acc2)
+
+
+    print(" hesab 1>2:" , account > acc2)
+# جمع دو حساب بانکی
+    acc3 = account + acc2
+
+    print(" new hesab:")
+    print(acc3)
+  
+    # افزایش موجودی با عملگر جمع
+    account += 1000
+
+    print("  mojodi bad az afzayesh :", account.balance)
+
+# غیرفعال کردن حساب
+    account.close_account()
+ 
+# آزمایش واریز به حساب غیرفعال
+    try:
+
+       account.deposit(500)
+
+    except ValueError as error:
+
+       print("error:", error)
+
+# آزمایش تغییر موجودی حساب غیرفعال
+    try:
+
+       account.balance = 8000   
+    
+    except ValueError as error:
+
+       print("eor:", error)
+
+# تبدیل موجودی به عدد اعشاری
+    print("mojodi ashari :", float(account))
+
+# بررسی فعال بودن حساب و داشتن موجودی
+    if account:
+
+       print("hesab faal+mojodi.")
+
+    else:
+
+       print(" hesab gheyr faal/bedoone mojodi")
+#اجرای تابع اصلی برنامه
+if name == "main":
+    main()
